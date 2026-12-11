@@ -1,53 +1,61 @@
- # 📚 SparkShelf: An End-to-End Big Data Pipeline for Amazon Book Reviews
+# SparkShelf — Amazon Book Review Analytics
 
-This project implements an end-to-end big data pipeline for analyzing Amazon book reviews using Hadoop and Apache Spark. It combines scalable storage, distributed processing, and machine learning techniques to extract insights such as sentiment trends, rating predictions, and fake review detection.
+**Distributed data engineering · Hadoop · PySpark MLlib**
 
-## 🚀 Project Overview
+An academic CSE587 project at the University at Buffalo combining Hadoop storage, Spark transformations and machine learning for Amazon book review analysis.
 
-We built this pipeline as part of CSE587 - Data Intensive Computing at the University at Buffalo. The project spans two major phases:
+## Architecture
 
-- **Phase 1:** Data cleaning, Hadoop cluster setup via Docker, HDFS integration
-- **Phase 2:** PySpark-based EDA and ML model development for classification, regression, and fake review detection
+```mermaid
+flowchart TD
+ A[Books metadata CSV] --> C[HDFS input]
+ B[Book ratings CSV] --> C
+ C --> D[PySpark notebook]
+ D --> E[Cleaning and merged dataset]
+ E --> F[HDFS curated output]
+ E --> G[Text feature pipelines]
+ G --> H[Logistic regression sentiment]
+ G --> I[Linear regression ratings]
+ G --> J[Random Forest review label]
+ H --> K[Evaluation metrics]
+ I --> K
+ J --> K
+ K --> L[HDFS metrics outputs]
+```
 
-## 📊 Objectives
+Docker Compose defines a NameNode, DataNode, YARN ResourceManager, NodeManager and Jupyter PySpark client on a shared bridge network.
 
-1. **Sentiment Analysis** – Classify reviews as positive or negative
-2. **Rating Prediction** – Predict review ratings based on text
-3. **Fake Review Detection** – Detect fraudulent or low-helpfulness reviews
-4. **Trend Analysis** – Explore temporal patterns in review behavior
-5. **Verified vs. Unverified Review Analysis**
+## Methodology
 
-## 🛠️ Technologies Used
+| Stage | Implementation evidence |
+| --- | --- |
+| Input | HDFS CSV reads for books_data.csv and Books_rating.csv |
+| Preparation | Spark SQL operations, missingness checks, date conversion and transformations |
+| Text features | Tokenizer, StopWordsRemover, HashingTF and IDF |
+| Sentiment | Logistic regression, accuracy and tuning |
+| Rating | Linear regression, RMSE, MAE and R² |
+| Review classification | Random Forest and accuracy evaluation |
+| Output | Merged data and evaluation metrics written to HDFS |
 
-- **Hadoop** for distributed storage (HDFS)
-- **Apache Spark (PySpark)** for distributed computation
-- **Docker & Docker Compose** for cluster deployment
-- **Seaborn / Matplotlib / Pandas** for data visualization
-- **ML Models**: Logistic Regression, Linear Regression, Random Forest
+## Setup
 
-## 🗃️ Dataset
+Download the [Amazon Books Reviews dataset](https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews). Inspect docker-compose.yaml and config before starting a local environment.
 
-We used the [Amazon Books Reviews dataset](https://www.kaggle.com/datasets/mohamedbakhet/amazon-books-reviews) from Kaggle.
+```bash
+docker compose config
+docker compose up -d
+```
 
-## 🧠 Key Learnings
+The notebook expects hdfs://namenode:8020/input/ paths. Reconcile these with the actual NameNode configuration, populate HDFS, and open CSE587_GROUP7_PROJECT.ipynb in the Jupyter client. The compose file references a hadoop-conf mount; supply compatible configuration if missing.
 
-- Deploying a local Hadoop cluster using Docker
-- Ingesting and managing data in HDFS
-- Scaling ML models with PySpark MLlib
-- Data preprocessing, tokenization, and feature extraction
-- Evaluation metrics: Accuracy, RMSE, MAE, R²
+## Limitations
 
-## 👥 Authors
+The Jupyter configuration disables authentication; do not expose it to public networks. The review-label classifier should not be interpreted as verified fraud detection without ground-truth labels. No distributed scaling benchmark or numeric model scores were independently validated. Commands were not executed during this review.
 
-- **Lokesh Kanna Rajaram** ([@lrajaram@buffalo.edu](mailto:lrajaram@buffalo.edu))
+## Files
 
-## 📜 License
+- CSE587_GROUP7_PROJECT.ipynb — analytics and ML workflows.
+- docker-compose.yaml — local infrastructure.
+- config — container environment configuration.
 
-This project is for academic purposes as part of CSE587 at University at Buffalo.
-
----
-
-
-
-
-
+Academic project attribution: Lokesh Kanna Rajaram, CSE587 group project. See [LICENSE](LICENSE).
