@@ -4,6 +4,12 @@
 
 An academic CSE587 project at the University at Buffalo combining Hadoop storage, Spark transformations and machine learning for Amazon book review analysis.
 
+## What happens when two books share a title?
+
+The notebook left-joins ratings to metadata on `Title`. Multiple matching editions can multiply reviews and put similar records on both sides of the split. Compare row counts before and after the join, then count duplicate titles in the metadata. A future evaluation should group by book or reviewer.
+
+The Compose network resolves `namenode`. The notebook expects both CSVs under `hdfs://namenode:8020/input/`. From the checkout, validate the Compose definition with `docker compose config --quiet` before starting services.
+
 ## Architecture
 
 ```mermaid
@@ -59,3 +65,5 @@ The Jupyter configuration disables authentication; do not expose it to public ne
 - config — container environment configuration.
 
 Academic project attribution: Lokesh Kanna Rajaram, CSE587 group project. See [LICENSE](LICENSE).
+
+[Lokesh Kanna Rajaram](https://github.com/Lokeshkanna7) · [LinkedIn](https://www.linkedin.com/in/lokeshkannarajaram/) · [Portfolio](https://lokeshkanna7.github.io/Lokesh-kanna-rajaram/)
